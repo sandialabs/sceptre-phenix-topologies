@@ -69,6 +69,16 @@ custom phēnix user app (located in the `apps` directory) in it. Be sure to
 update the `docker-compose.yml` file to use this custom image instead of the
 default.
 
+With a phēnix image that has the
+[apps directory](https://phenix.sceptre.dev/latest/apps/#adding-apps-at-runtime),
+you can instead install the app in the running phēnix container, with no custom
+image:
+
+```
+docker cp apps phenix:/tmp/windy-app
+docker exec phenix pip install --user --no-deps /tmp/windy-app
+```
+
 The phēnix topology configs in this repository include file injection references
 to `/phenix/injects/wind-plant`. To ensure these injections work correctly,
 users need to copy the contents of `phenix-injects` to

@@ -3,7 +3,7 @@
 from setuptools import setup, find_packages
 
 REQUIRES = [
-    'phenix-apps @ git+https://github.com/sandia-minimega/phenix-apps.git@main#egg=phenix-apps&subdirectory=src/python',
+    'phenix-apps @ git+https://github.com/sandialabs/sceptre-phenix.git@main#egg=phenix-apps&subdirectory=src/python',
     'minimega',
 ]
 

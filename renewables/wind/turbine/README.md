@@ -11,7 +11,7 @@ new OT-sim modules
 and
 [wind_turbine/power_output](https://github.com/patsec/ot-sim/tree/main/src/python/otsim/wind_turbine/power_output))
 and a new phenix user app
-([wind-turbine](https://github.com/sandia-minimega/phenix-apps/tree/main/src/python/phenix_apps/apps/wind_turbine)).
+([wind-turbine](https://github.com/sandialabs/sceptre-phenix/tree/main/src/python/phenix_apps/apps/wind_turbine)).
 
 ## Deploying in phēnix
 
