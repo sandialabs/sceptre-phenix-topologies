@@ -208,3 +208,17 @@ args = [
     '.*[^\w-].*',
 ]
 priority = 4
+
+# Keep each arm64 topology variant identical to its x86-64 topology apart from arch settings.
+[[repos]]
+repo = "local"
+
+[[repos.hooks]]
+id = "check-arch-variants"
+name = "check arm64 topology variants"
+entry = "python tools/check_arch_variants.py"
+language = "python"
+additional_dependencies = ["pyyaml"]
+files = '-topology(-arm64)?\.yaml$'
+pass_filenames = false
+priority = 4

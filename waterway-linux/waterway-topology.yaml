@@ -1,0 +1,276 @@
+apiVersion: phenix.sandia.gov/v1
+kind: Topology
+metadata:
+  name: waterway-linux
+spec:
+  nodes:
+  - general:
+      hostname: waterway-provider
+      description: SCEPTRE Simulink provider driving ferrofire (Rust, not MATLAB/Simulink)
+    hardware:
+      memory: 2048
+      vcpus: 2
+      os_type: linux
+      drives:
+      - image: bennu.qc2
+        interface: virtio
+    network:
+      interfaces:
+      - name: mgmt
+        address: 172.16.1.2
+        mask: 16
+        proto: static
+        type: ethernet
+        vlan: MGMT
+        gateway: 172.16.1.1
+    type: VirtualMachine
+  - general:
+      hostname: opc
+      description: OPC UA gateway
+    hardware:
+      memory: 1024
+      vcpus: 2
+      os_type: linux
+      drives:
+      - image: opc-amd64.qc2
+        interface: virtio
+    network:
+      interfaces:
+      - name: IF0
+        address: 10.1.2.50
+        mask: 24
+        proto: static
+        type: ethernet
+        vlan: SCADA
+        gateway: 10.1.2.1
+      - name: mgmt
+        address: 172.16.2.50
+        mask: 16
+        proto: static
+        type: ethernet
+        vlan: MGMT
+    type: VirtualMachine
+    injections:
+    - src: /phenix/topologies/waterway-linux/injects/opc_gateway.json
+      dst: /etc/sceptre/opc_gateway.json
+      description: opc_gateway.json
+      permissions: '0644'
+  - general:
+      hostname: historian
+      description: InfluxDB + telegraf
+    hardware:
+      memory: 2048
+      vcpus: 2
+      os_type: linux
+      drives:
+      - image: historian-amd64.qc2
+        interface: virtio
+    network:
+      interfaces:
+      - name: IF0
+        address: 10.1.2.60
+        mask: 24
+        proto: static
+        type: ethernet
+        vlan: SCADA
+        gateway: 10.1.2.1
+      - name: mgmt
+        address: 172.16.2.60
+        mask: 16
+        proto: static
+        type: ethernet
+        vlan: MGMT
+    type: VirtualMachine
+    injections:
+    - src: /phenix/topologies/waterway-linux/injects/telegraf.conf
+      dst: /etc/telegraf/telegraf.conf
+      description: telegraf.conf
+      permissions: '0644'
+    - src: /phenix/topologies/waterway-linux/injects/influx-setup.sh
+      dst: /etc/phenix/startup/influx-setup.sh
+      description: influx-setup.sh
+      permissions: '0644'
+  - general:
+      hostname: hmi
+      description: Firefox kiosk on FUXA
+    hardware:
+      memory: 2048
+      vcpus: 2
+      os_type: linux
+      drives:
+      - image: hmi-amd64.qc2
+        interface: virtio
+    network:
+      interfaces:
+      - name: IF0
+        address: 10.1.2.70
+        mask: 24
+        proto: static
+        type: ethernet
+        vlan: SCADA
+        gateway: 10.1.2.1
+      - name: mgmt
+        address: 172.16.2.70
+        mask: 16
+        proto: static
+        type: ethernet
+        vlan: MGMT
+    type: VirtualMachine
+    injections:
+    - src: /phenix/topologies/waterway-linux/injects/hmi_url
+      dst: /etc/sceptre/hmi_url
+      description: hmi_url
+      permissions: '0644'
+    - src: /phenix/topologies/waterway-linux/injects/10-noblank.conf
+      dst: /etc/X11/xorg.conf.d/10-noblank.conf
+      description: 10-noblank.conf
+      permissions: '0644'
+  - general:
+      hostname: scada-server
+      description: FUXA
+    hardware:
+      memory: 2048
+      vcpus: 2
+      os_type: linux
+      drives:
+      - image: scada-amd64.qc2
+        interface: virtio
+    network:
+      interfaces:
+      - name: IF0
+        address: 10.1.2.71
+        mask: 24
+        proto: static
+        type: ethernet
+        vlan: SCADA
+        gateway: 10.1.2.1
+      - name: mgmt
+        address: 172.16.2.71
+        mask: 16
+        proto: static
+        type: ethernet
+        vlan: MGMT
+    type: VirtualMachine
+    injections:
+    - src: /phenix/topologies/waterway-linux/injects/fuxa_project.json
+      dst: /etc/sceptre/fuxa_project.json
+      description: fuxa_project.json
+      permissions: '0644'
+  - general:
+      hostname: engineer-workstation
+      description: xfce + brash terminals
+    hardware:
+      memory: 2048
+      vcpus: 2
+      os_type: linux
+      drives:
+      - image: engineer-amd64.qc2
+        interface: virtio
+    network:
+      interfaces:
+      - name: IF0
+        address: 10.1.2.72
+        mask: 24
+        proto: static
+        type: ethernet
+        vlan: SCADA
+        gateway: 10.1.2.1
+      - name: mgmt
+        address: 172.16.2.72
+        mask: 16
+        proto: static
+        type: ethernet
+        vlan: MGMT
+    type: VirtualMachine
+    injections:
+    - src: /phenix/topologies/waterway-linux/injects/rtus.txt
+      dst: /etc/sceptre/rtus.txt
+      description: rtus.txt
+      permissions: '0644'
+    - src: /phenix/topologies/waterway-linux/injects/10-noblank.conf
+      dst: /etc/X11/xorg.conf.d/10-noblank.conf
+      description: 10-noblank.conf
+      permissions: '0644'
+  - general:
+      hostname: rtu-1
+      description: SCEPTRE RTU
+    hardware:
+      memory: 1024
+      vcpus: 2
+      os_type: linux
+      drives:
+      - image: bennu.qc2
+        interface: virtio
+    network:
+      interfaces:
+      - name: IF0
+        address: 10.1.1.101
+        mask: 24
+        proto: static
+        type: ethernet
+        vlan: ICS
+        gateway: 10.1.1.1
+      - name: mgmt
+        address: 172.16.1.101
+        mask: 16
+        proto: static
+        type: ethernet
+        vlan: MGMT
+    type: VirtualMachine
+  - general:
+      hostname: rtu-2
+      description: SCEPTRE RTU
+    hardware:
+      memory: 1024
+      vcpus: 2
+      os_type: linux
+      drives:
+      - image: bennu.qc2
+        interface: virtio
+    network:
+      interfaces:
+      - name: IF0
+        address: 10.1.1.102
+        mask: 24
+        proto: static
+        type: ethernet
+        vlan: ICS
+        gateway: 10.1.1.1
+      - name: mgmt
+        address: 172.16.1.102
+        mask: 16
+        proto: static
+        type: ethernet
+        vlan: MGMT
+    type: VirtualMachine
+  - general:
+      hostname: router
+      description: Router
+    hardware:
+      memory: 1024
+      vcpus: 2
+      os_type: minirouter
+      drives:
+      - image: minirouter.qc2
+        interface: virtio
+    network:
+      interfaces:
+      - name: IF0
+        address: 10.1.2.1
+        mask: 24
+        proto: static
+        type: ethernet
+        vlan: SCADA
+      - name: IF1
+        address: 10.1.1.1
+        mask: 24
+        proto: static
+        type: ethernet
+        vlan: ICS
+      - name: mgmt
+        address: 172.16.1.1
+        mask: 16
+        proto: static
+        type: ethernet
+        vlan: MGMT
+    type: Router
