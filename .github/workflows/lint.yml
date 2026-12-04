@@ -28,16 +28,14 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v7.0.0
-        with:
-          python-version: '3.12'
-      - name: Install prek
-        run: pip install 'prek>=0.4.3'
+      # The make targets run the hooks in the dev container (.devcontainer/), as
+      # they do on a developer machine. run.sh pulls the image from GHCR, or
+      # builds it when the Dockerfile has changed.
       - name: Validate prek config
-        run: prek validate-config prek.toml
+        run: make container-run CMD='prek validate-config prek.toml'
       - name: Run prek
         # The branch check protects local protected branches, but must not fail
         # after code lands on the upstream main branch.
         env:
           PREK_SKIP: ${{ (github.ref == 'refs/heads/main') && 'no-commit-to-branch' || '' }}
-        run: prek run --all-files --show-diff-on-failure
+        run: make lint
