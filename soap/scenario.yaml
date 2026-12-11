@@ -52,7 +52,7 @@ spec:
               - name: generator-1_bus-242
                 type: generator
               - name: bus-alert
-                type: bus
+                type: alert
             infrastructure: power-transmission
             labels:
               - elk
